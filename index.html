@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Biyopolimerler - Boşluk Doldurma Etkinliği</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --success: #16a34a;
+            --error: #dc2626;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-color: #1e293b;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-size: 1.8rem;
+        }
+
+        .instruction {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 25px;
+            font-size: 1.05rem;
+            background: #f1f5f9;
+            padding: 12px;
+            border-radius: 8px;
+        }
+
+        .word-bank-container {
+            background: #e2e8f0;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            min-height: 60px;
+            align-items: center;
+            border: 2px dashed #cbd5e1;
+        }
+
+        .word-item {
+            background: #ffffff;
+            color: var(--primary-dark);
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: grab;
+            font-weight: 600;
+            font-size: 0.95rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border: 1px solid #cbd5e1;
+            user-select: none;
+            transition: all 0.2s ease;
+        }
+
+        .word-item:active {
+            cursor: grabbing;
+        }
+
+        .word-item.dragging {
+            opacity: 0.4;
+        }
+
+        .word-item.selected {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary-dark);
+        }
+
+        .sentences-container {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .sentence-row {
+            font-size: 1.05rem;
+            line-height: 1.7;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            background: #ffffff;
+            padding: 12px 16px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .drop-zone {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 140px;
+            height: 38px;
+            border: 2px dashed #94a3b8;
+            border-radius: 8px;
+            background: #f8fafc;
+            padding: 0 10px;
+            margin: 0 4px;
+            font-weight: 600;
+            color: #475569;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .drop-zone.drag-over {
+            background: #e0f2fe;
+            border-color: var(--primary);
+        }
+
+        .drop-zone.filled {
+            border-style: solid;
+            border-color: #cbd5e1;
+            background: #f1f5f9;
+            color: var(--text-color);
+        }
+
+        .drop-zone.correct {
+            background: #dcfce7 !important;
+            border-color: var(--success) !important;
+            color: #166534 !important;
+        }
+
+        .drop-zone.error {
+            background: #fee2e2 !important;
+            border-color: var(--error) !important;
+            color: #991b1b !important;
+            animation: shake 0.4s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-5px); }
+            40%, 80% { transform: translateX(5px); }
+        }
+
+        .actions {
+            margin-top: 30px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        button.btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button.btn:hover {
+            background: var(--primary-dark);
+        }
+
+        button.btn-secondary {
+            background: #64748b;
+        }
+        button.btn-secondary:hover {
+            background: #475569;
+        }
+
+        .score-board {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Biyopolimerler Etkinliği</h1>
+    <div class="instruction">
+        Aşağıdaki ifadelerde yer alan boşlukları yukarıdaki uygun kelimelerle doldurunuz. (Kelimeyi sürükleyebilir, üzerine tıklayıp boşluğa yerleştirebilir veya klavyeyle yazabilirsiniz.)
+    </div>
+
+    <div class="word-bank-container" id="wordBank">
+        <!-- Kelimeler dinamik yüklenecek -->
+    </div>
+
+    <div class="sentences-container" id="sentencesContainer">
+        <!-- Cümleler dinamik yüklenecek -->
+    </div>
+
+    <div class="actions">
+        <button class="btn" onclick="checkAnswers()">Kontrol Et</button>
+        <button class="btn btn-secondary" onclick="resetActivity()">Sıfırla</button>
+    </div>
+
+    <div class="score-board" id="scoreBoard"></div>
+</div>
+
+<script>
+    const words = [
+        "biyobozunur", "bitkisel", "hayvansal", "selüloz", "proteinler", 
+        "kitin", "petrol", "sıcaklık", "nem", "Polilaktik asit(PLA)", 
+        "Polihidroksialkanoatlar (PHA)", "çevre dostu"
+    ];
+
+    const data = [
+        { textBefore: "Biyopolimerler", answer: "biyobozunur", textAfter: "özelliğinden dolayı belirli koşullarda çevresel olarak parçalanabilirler." },
+        { textBefore: "Biyopolimerler doğal polimerler olup", answer: "bitkisel", textAfter: "ve", answer2: "hayvansal", textAfter2: "kaynaklardan elde edilirler." },
+        { textBefore: "Selüloz,", answer: "proteinler", textAfter: "ve", answer2: "kitin", textAfter2: "doğal biyopolimer örnekleridir." },
+        { textBefore: "Biyopolimerler, geleneksel", answer: "petrol", textAfter: "bazlı polimerlere kıyasla yenilenebilirlik ve biyobozunurluk açısından avantajlıdır." },
+        { textBefore: "Biyopolimerlerin biyobozunurluğu", answer: "sıcaklık", textAfter: ",", answer2: "nem", textAfter2: "ve mikrobiyal aktivite gibi çevresel faktörlere bağlıdır." },
+        { textBefore: "Geleneksel plastiklerin aksine, biyopolimerlerin en dikkat çekici özelliklerinden biri, doğada mikroorganizmalar tarafından parçalanabilme yeteneği olan", answer: "biyobozunur", textAfter: "olmalarıdır." },
+        { textBefore: "Genelde tarımsal atık olarak önemli bir endüstriyel değeri olmayan mısır sapları, buğday samanı veya şeker kamışı küspesi gibi", answer: "selüloz", textAfter: "kaynaklar, biyopolimer üretimi için değerli hammaddeler sunar." },
+        { textBefore: "", answer: "Polilaktik asit(PLA)", textAfter: "ve", answer2: "Polihidroksialkanoatlar (PHA)", textAfter2: "biyopolimerleri, gıda ambalajı ve tıp alanında yaygın olarak kullanılır." },
+        { textBefore: "Biyopolimerlerin tek kullanımlık ürünlerde ve ambalaj malzemelerinde kullanımı geleneksel plastiklere", answer: "çevre dostu", textAfter: "bir alternatif sunmaktadır." }
+    ];
+
+    let selectedWord = null;
+
+    function initActivity() {
+        const wordBank = document.getElementById('wordBank');
+        wordBank.innerHTML = '';
+        
+        // Karıştırarak kelime kutusunu oluşturalım
+        let shuffledWords = [...words].sort(() => Math.random() - 0.5);
+        
+        shuffledWords.forEach(word => {
+            const el = document.createElement('div');
+            el.className = 'word-item';
+            el.draggable = true;
+            el.innerText = word;
+            el.dataset.word = word;
+
+            el.addEventListener('dragstart', (e) => {
+                e.dataTransfer.setData('text/plain', word);
+                el.classList.add('dragging');
+            });
+
+            el.addEventListener('dragend', () => {
+                el.classList.remove('dragging');
+            });
+
+            el.addEventListener('click', () => {
+                document.querySelectorAll('.word-item').forEach(i => i.classList.remove('selected'));
+                if (selectedWord === word) {
+                    selectedWord = null;
+                } else {
+                    selectedWord = word;
+                    el.classList.add('selected');
+                }
+            });
+
+            wordBank.appendChild(el);
+        });
+
+        const container = document.getElementById('sentencesContainer');
+        container.innerHTML = '';
+
+        data.forEach((item, index) => {
+            const row = document.createElement('div');
+            row.className = 'sentence-row';
+
+            let html = `<span>${index + 1}. ${item.textBefore}</span>`;
+            html += `<span class="drop-zone" data-answer="${item.answer}" contenteditable="true" placeholder="boşluk"></span>`;
+            if (item.textAfter) html += `<span>${item.textAfter}</span>`;
+            
+            if (item.answer2) {
+                html += `<span class="drop-zone" data-answer="${item.answer2}" contenteditable="true" placeholder="boşluk"></span>`;
+                if (item.textAfter2) html += `<span>${item.textAfter2}</span>`;
+            }
+
+            row.innerHTML = html;
+            container.appendChild(row);
+        });
+
+        setupDropZones();
+        document.getElementById('scoreBoard').innerText = '';
+    }
+
+    function setupDropZones() {
+        const dropZones = document.querySelectorAll('.drop-zone');
+
+        dropZones.forEach(zone => {
+            zone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                zone.classList.add('drag-over');
+            });
+
+            zone.addEventListener('dragleave', () => {
+                zone.classList.remove('drag-over');
+            });
+
+            zone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                zone.classList.remove('drag-over');
+                const word = e.dataTransfer.getData('text/plain');
+                placeWordInZone(zone, word);
+            });
+
+            zone.addEventListener('click', () => {
+                if (selectedWord) {
+                    placeWordInZone(zone, selectedWord);
+                    selectedWord = null;
+                    document.querySelectorAll('.word-item').forEach(i => i.classList.remove('selected'));
+                }
+            });
+
+            zone.addEventListener('input', () => {
+                if (zone.innerText.trim() !== "") {
+                    zone.classList.add('filled');
+                } else {
+                    zone.classList.remove('filled');
+                }
+            });
+        });
+    }
+
+    function placeWordInZone(zone, word) {
+        zone.innerText = word;
+        zone.classList.add('filled');
+        zone.classList.remove('error', 'correct');
+    }
+
+    function checkAnswers() {
+        const dropZones = document.querySelectorAll('.drop-zone');
+        let correctCount = 0;
+        let total = dropZones.length;
+
+        dropZones.forEach(zone => {
+            const userVal = zone.innerText.trim();
+            const correctVal = zone.dataset.answer;
+
+            zone.classList.remove('correct', 'error');
+
+            if (userVal.toLowerCase() === correctVal.toLowerCase()) {
+                zone.classList.add('correct');
+                correctCount++;
+            } else {
+                zone.classList.add('error');
+                // Hatalı cevap durumunda kelimeyi kutuya geri döndürme kuralı
+                setTimeout(() => {
+                    zone.innerText = '';
+                    zone.classList.remove('filled', 'error');
+                }, 1000);
+            }
+        });
+
+        const scoreBoard = document.getElementById('scoreBoard');
+        if (correctCount === total) {
+            scoreBoard.style.color = 'var(--success)';
+            scoreBoard.innerText = `Tebrikler! Tüm cevaplar doğru (${correctCount}/${total}).`;
+        } else {
+            scoreBoard.style.color = 'var(--error)';
+            scoreBoard.innerText = `Doğru sayısı: ${correctCount}/${total}. Hatalı olanlar kutusuna geri gönderildi.`;
+        }
+    }
+
+    function resetActivity() {
+        initActivity();
+    }
+
+    window.onload = initActivity;
+</script>
+
+</body>
+</html>
